@@ -5777,6 +5777,24 @@
         "zh_CN": "Always show player controls (don't auto-hide)",
         "zh_TW": "Always show player controls (don't auto-hide)"
     },
+    "options_general_skipfilenameprompt": {
+        "en": "Download directly without asking for a file name",
+        "de": "Download directly without asking for a file name",
+        "es": "Download directly without asking for a file name",
+        "fr": "Download directly without asking for a file name",
+        "id": "Download directly without asking for a file name",
+        "it": "Download directly without asking for a file name",
+        "ja": "Download directly without asking for a file name",
+        "ko": "Download directly without asking for a file name",
+        "ms": "Download directly without asking for a file name",
+        "nl": "Download directly without asking for a file name",
+        "pl": "Download directly without asking for a file name",
+        "pt_BR": "Download directly without asking for a file name",
+        "ru": "Download directly without asking for a file name",
+        "tr": "Download directly without asking for a file name",
+        "zh_CN": "Download directly without asking for a file name",
+        "zh_TW": "Download directly without asking for a file name"
+    },
     "options_general_analyze": {
         "en": "Automatically analyze sequential videos for intros/outros\n(turn off if you have CPU performance issues)",
         "de": "Automatische Analyse sequenzieller Videos auf Intros/Outros\n(Schalte dies aus falls du CPU Performanz Probleme hast)",

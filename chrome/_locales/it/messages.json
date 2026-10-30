@@ -959,6 +959,9 @@
     "options_general_alwaysshowcontrols": {
         "message": "Always show player controls (don't auto-hide)"
     },
+    "options_general_skipfilenameprompt": {
+        "message": "Download directly without asking for a file name"
+    },
     "options_general_analyze": {
         "message": "Analizza automaticamente i video sequenziali per le intro/outro\n(disattiva se hai problemi di prestazioni della CPU)"
     },

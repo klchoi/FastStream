@@ -66,6 +66,7 @@ export class FastStreamClient extends EventEmitter {
       disableLoadProgress: false,
       previewEnabled: true,
       alwaysShowControls: false,
+      skipFilenamePrompt: false,
       autoplayNext: false,
       singleClickAction: ClickActions.HIDE_CONTROLS,
       doubleClickAction: ClickActions.PLAY_PAUSE,
@@ -362,6 +363,7 @@ export class FastStreamClient extends EventEmitter {
     this.options.videoAspectRatio = options.videoAspectRatio || AspectRatios.AUTO;
     this.options.previewEnabled = options.previewEnabled;
     this.options.videoDelay = options.videoDelay;
+    this.options.skipFilenamePrompt = !!options.skipFilenamePrompt;
 
     const alwaysShowControls = !!options.alwaysShowControls;
     if (alwaysShowControls !== this.options.alwaysShowControls) {

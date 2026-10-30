@@ -17,6 +17,7 @@ export const DefaultOptions = {
   downloadAll: true,
   previewEnabled: true,
   alwaysShowControls: false,
+  skipFilenamePrompt: false,
   autoEnableBestSubtitles: false,
   storeProgress: true,
   autoplayYoutube: EnvUtils.isExtension(),

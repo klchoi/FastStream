@@ -959,6 +959,9 @@
     "options_general_alwaysshowcontrols": {
         "message": "Always show player controls (don't auto-hide)"
     },
+    "options_general_skipfilenameprompt": {
+        "message": "Download directly without asking for a file name"
+    },
     "options_general_analyze": {
         "message": "自動分析連續影片以偵測片頭/片尾\n(若有 CPU 效能問題請關閉)"
     },

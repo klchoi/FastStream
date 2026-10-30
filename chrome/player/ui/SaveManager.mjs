@@ -41,6 +41,14 @@ export class SaveManager {
     this.client.interfaceController.setStatusMessage(key, message, type, expiry);
   }
 
+  async getFileName(suggestedName) {
+    // Incognito mode always opens file picker anyways
+    if (EnvUtils.isIncognito() || this.client.options.skipFilenamePrompt) {
+      return suggestedName;
+    }
+    return AlertPolyfill.prompt(Localize.getMessage('player_filename_prompt'), suggestedName);
+  }
+
   async saveScreenshot() {
     if (!this.client.player) {
       await AlertPolyfill.alert(Localize.getMessage('player_nosource_alert'), 'error');
@@ -48,7 +56,7 @@ export class SaveManager {
     }
 
     const suggestedName = (this.client.mediaInfo?.name || 'video').replaceAll(' ', '_') + '@' + StringUtils.formatTime(this.client.currentTime);
-    const name = EnvUtils.isIncognito() ? suggestedName : await AlertPolyfill.prompt(Localize.getMessage('player_filename_prompt'), suggestedName);
+    const name = await this.getFileName(suggestedName);
 
     if (!name) {
       return;
@@ -115,12 +123,10 @@ export class SaveManager {
       }
     }
 
-    // Incognito mode always opens file picker anyways
-    const shouldAskForName = !EnvUtils.isIncognito();
     const suggestedName = (this.client.mediaInfo?.name || 'video').replaceAll(' ', '_');
 
     if (doDump) {
-      const name = shouldAskForName ? await AlertPolyfill.prompt(Localize.getMessage('player_filename_prompt'), suggestedName) : suggestedName;
+      const name = await this.getFileName(suggestedName);
       if (!name) {
         return;
       }
@@ -132,7 +138,7 @@ export class SaveManager {
     let filestream;
     let name;
     if (canStream || EnvUtils.isChrome() || true) {
-      name = shouldAskForName ? await AlertPolyfill.prompt(Localize.getMessage('player_filename_prompt'), suggestedName) : suggestedName;
+      name = await this.getFileName(suggestedName);
       if (!name) {
         return;
       }
@@ -181,7 +187,7 @@ export class SaveManager {
         } else {
           if (await AlertPolyfill.confirm(Localize.getMessage('player_savevideo_failed_ask_archive'), 'error')) {
             if (!name) {
-              name = shouldAskForName ? await AlertPolyfill.prompt(Localize.getMessage('player_filename_prompt'), suggestedName) : suggestedName;
+              name = await this.getFileName(suggestedName);
             }
             if (name) {
               this.dumpBuffer(name);
@@ -212,7 +218,7 @@ export class SaveManager {
 
     if (!canStream) {
       if (!name) {
-        name = shouldAskForName ? await AlertPolyfill.prompt(Localize.getMessage('player_filename_prompt'), suggestedName) : suggestedName;
+        name = await this.getFileName(suggestedName);
       }
       if (!name) {
         URL.revokeObjectURL(this.downloadURL);

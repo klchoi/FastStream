@@ -947,6 +947,9 @@
     "options_general_previewenabled": {
         "message": "Tampilkan pratinjau saat mengarahkan kursor di atas garis waktu"
     },
+    "options_general_alwaysshowcontrols": {
+        "message": "Always show player controls (don't auto-hide)"
+    },
     "options_general_analyze": {
         "message": "Secara otomatis menganalisis video berurutan untuk intro/outro\n(matikan jika Anda mengalami masalah kinerja CPU)"
     },

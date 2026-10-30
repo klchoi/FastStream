@@ -5705,6 +5705,24 @@
         "zh_CN": "在时间轴悬停时显示预览",
         "zh_TW": "在時間軸上懸停時顯示預覽"
     },
+    "options_general_alwaysshowcontrols": {
+        "en": "Always show player controls (don't auto-hide)",
+        "de": "Always show player controls (don't auto-hide)",
+        "es": "Always show player controls (don't auto-hide)",
+        "fr": "Always show player controls (don't auto-hide)",
+        "id": "Always show player controls (don't auto-hide)",
+        "it": "Always show player controls (don't auto-hide)",
+        "ja": "Always show player controls (don't auto-hide)",
+        "ko": "Always show player controls (don't auto-hide)",
+        "ms": "Always show player controls (don't auto-hide)",
+        "nl": "Always show player controls (don't auto-hide)",
+        "pl": "Always show player controls (don't auto-hide)",
+        "pt_BR": "Always show player controls (don't auto-hide)",
+        "ru": "Always show player controls (don't auto-hide)",
+        "tr": "Always show player controls (don't auto-hide)",
+        "zh_CN": "Always show player controls (don't auto-hide)",
+        "zh_TW": "Always show player controls (don't auto-hide)"
+    },
     "options_general_analyze": {
         "en": "Automatically analyze sequential videos for intros/outros\n(turn off if you have CPU performance issues)",
         "de": "Automatische Analyse sequenzieller Videos auf Intros/Outros\n(Schalte dies aus falls du CPU Performanz Probleme hast)",

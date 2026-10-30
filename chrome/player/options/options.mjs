@@ -48,6 +48,7 @@ const videoAspectRatio = document.getElementById('videoAspectRatio');
 const daltonizerType = document.getElementById('daltonizerType');
 const daltonizerStrength = document.getElementById('daltonizerStrength');
 const previewEnabled = document.getElementById('previewenabled');
+const alwaysShowControls = document.getElementById('alwaysshowcontrols');
 const replaceDelay = document.getElementById('replacedelay');
 const colorTheme = document.getElementById('colortheme');
 const ytPlayerID = document.getElementById('ytplayerid');
@@ -98,6 +99,7 @@ async function loadOptions(newOptions) {
   playStreamURLs.checked = !!Options.playStreamURLs;
   playMP4URLs.checked = !!Options.playMP4URLs;
   previewEnabled.checked = !!Options.previewEnabled;
+  alwaysShowControls.checked = !!Options.alwaysShowControls;
   autoSub.checked = !!Options.autoEnableBestSubtitles;
   autoplayYoutube.checked = !!Options.autoplayYoutube;
   autoplayNext.checked = !!Options.autoplayNext;
@@ -398,6 +400,11 @@ downloadAll.addEventListener('change', () => {
 
 previewEnabled.addEventListener('change', () => {
   Options.previewEnabled = previewEnabled.checked;
+  optionChanged();
+});
+
+alwaysShowControls.addEventListener('change', () => {
+  Options.alwaysShowControls = alwaysShowControls.checked;
   optionChanged();
 });
 

@@ -947,6 +947,9 @@
     "options_general_previewenabled": {
         "message": "Afficher l'aperçu au survol de la barre temporelle"
     },
+    "options_general_alwaysshowcontrols": {
+        "message": "Always show player controls (don't auto-hide)"
+    },
     "options_general_analyze": {
         "message": "Analyser automatiquement les vidéos séquentielles pour les intros/outros\n(désactivez si vous avez des problèmes de performances CPU)"
     },

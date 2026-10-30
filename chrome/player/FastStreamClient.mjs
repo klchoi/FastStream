@@ -65,6 +65,7 @@ export class FastStreamClient extends EventEmitter {
       storeProgress: false,
       disableLoadProgress: false,
       previewEnabled: true,
+      alwaysShowControls: false,
       autoplayNext: false,
       singleClickAction: ClickActions.HIDE_CONTROLS,
       doubleClickAction: ClickActions.PLAY_PAUSE,
@@ -361,6 +362,17 @@ export class FastStreamClient extends EventEmitter {
     this.options.videoAspectRatio = options.videoAspectRatio || AspectRatios.AUTO;
     this.options.previewEnabled = options.previewEnabled;
     this.options.videoDelay = options.videoDelay;
+
+    const alwaysShowControls = !!options.alwaysShowControls;
+    if (alwaysShowControls !== this.options.alwaysShowControls) {
+      this.options.alwaysShowControls = alwaysShowControls;
+      if (alwaysShowControls) {
+        this.interfaceController.showControlBar();
+      } else {
+        this.interfaceController.queueControlsHide();
+      }
+    }
+
     document.body.dataset.theme = options.colorTheme;
     // save color theme to local storage
     localStorage.setItem('faststream-color-theme', options.colorTheme);

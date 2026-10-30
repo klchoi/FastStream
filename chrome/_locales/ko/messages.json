@@ -947,6 +947,9 @@
     "options_general_previewenabled": {
         "message": "타임라인에 마우스 오버 시 미리보기 표시"
     },
+    "options_general_alwaysshowcontrols": {
+        "message": "Always show player controls (don't auto-hide)"
+    },
     "options_general_analyze": {
         "message": "연속 재생 영상의 인트로/아웃트로를 자동으로 분석합니다\n(CPU 성능 문제가 있으면 끄세요)"
     },

@@ -947,6 +947,9 @@
     "options_general_previewenabled": {
         "message": "Mostrar visualização ao passar o mouse sobre a linha do tempo"
     },
+    "options_general_alwaysshowcontrols": {
+        "message": "Always show player controls (don't auto-hide)"
+    },
     "options_general_analyze": {
         "message": "Analisa automaticamente vídeos sequenciais para introduções/outros\n(desligue se você tiver problemas de desempenho do CPU)"
     },

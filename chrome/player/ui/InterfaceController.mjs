@@ -980,17 +980,21 @@ export class InterfaceController {
     this.queueControlsHide();
   }
 
+  canAutoHideControls() {
+    return !this.client.options.alwaysShowControls;
+  }
+
   queueControlsHide(time) {
     clearTimeout(this.hideControlBarTimeout);
     this.hideControlBarTimeout = setTimeout(() => {
-      if (!this.focusingControls && !this.mouseOverControls && !this.isBigPlayButtonVisible() && this.state.playing && this.toolManager.canHideControls()) {
+      if (this.canAutoHideControls() && !this.focusingControls && !this.mouseOverControls && !this.isBigPlayButtonVisible() && this.state.playing && this.toolManager.canHideControls()) {
         this.hideControlBar();
       }
     }, time || 2000);
   }
 
   hideControlBarOnAction(cooldown) {
-    if (!this.mouseOverControls && !this.focusingControls) {
+    if (this.canAutoHideControls() && !this.mouseOverControls && !this.focusingControls) {
       this.mouseActivityCooldown = Date.now() + (cooldown || 500);
       if (!this.isBigPlayButtonVisible()) {
         this.hideControlBar();

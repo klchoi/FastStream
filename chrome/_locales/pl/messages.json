@@ -947,6 +947,9 @@
     "options_general_previewenabled": {
         "message": "Pokaż podgląd po najechaniu kursorem na oś czasu"
     },
+    "options_general_alwaysshowcontrols": {
+        "message": "Always show player controls (don't auto-hide)"
+    },
     "options_general_analyze": {
         "message": "Automatycznie analizuj kolejne wideo pod kątem intro/outro\n(wyłącz, jeśli masz problemy z wydajnością CPU)"
     },

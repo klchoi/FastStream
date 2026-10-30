@@ -18,6 +18,7 @@ export const DefaultOptions = {
   previewEnabled: true,
   alwaysShowControls: false,
   skipFilenamePrompt: false,
+  playOnTabFocus: true,
   autoEnableBestSubtitles: false,
   storeProgress: true,
   autoplayYoutube: EnvUtils.isExtension(),

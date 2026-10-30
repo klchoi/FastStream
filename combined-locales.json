@@ -953,6 +953,24 @@
         "zh_CN": "与播放器交互以启用下载加速",
         "zh_TW": "互動以啟用下載加速"
     },
+    "player_autoplay_muted": {
+        "en": "Muted so the video could play automatically. Click the player to turn the sound on.",
+        "de": "Muted so the video could play automatically. Click the player to turn the sound on.",
+        "es": "Muted so the video could play automatically. Click the player to turn the sound on.",
+        "fr": "Muted so the video could play automatically. Click the player to turn the sound on.",
+        "id": "Muted so the video could play automatically. Click the player to turn the sound on.",
+        "it": "Muted so the video could play automatically. Click the player to turn the sound on.",
+        "ja": "Muted so the video could play automatically. Click the player to turn the sound on.",
+        "ko": "Muted so the video could play automatically. Click the player to turn the sound on.",
+        "ms": "Muted so the video could play automatically. Click the player to turn the sound on.",
+        "nl": "Muted so the video could play automatically. Click the player to turn the sound on.",
+        "pl": "Muted so the video could play automatically. Click the player to turn the sound on.",
+        "pt_BR": "Muted so the video could play automatically. Click the player to turn the sound on.",
+        "ru": "Muted so the video could play automatically. Click the player to turn the sound on.",
+        "tr": "Muted so the video could play automatically. Click the player to turn the sound on.",
+        "zh_CN": "Muted so the video could play automatically. Click the player to turn the sound on.",
+        "zh_TW": "Muted so the video could play automatically. Click the player to turn the sound on."
+    },
     "player_skipintro": {
         "en": "Skip Intro",
         "de": "Intro überspringen",
@@ -5794,6 +5812,24 @@
         "tr": "Download directly without asking for a file name",
         "zh_CN": "Download directly without asking for a file name",
         "zh_TW": "Download directly without asking for a file name"
+    },
+    "options_general_playontabfocus": {
+        "en": "Play when the tab is focused, pause when it goes to the background",
+        "de": "Play when the tab is focused, pause when it goes to the background",
+        "es": "Play when the tab is focused, pause when it goes to the background",
+        "fr": "Play when the tab is focused, pause when it goes to the background",
+        "id": "Play when the tab is focused, pause when it goes to the background",
+        "it": "Play when the tab is focused, pause when it goes to the background",
+        "ja": "Play when the tab is focused, pause when it goes to the background",
+        "ko": "Play when the tab is focused, pause when it goes to the background",
+        "ms": "Play when the tab is focused, pause when it goes to the background",
+        "nl": "Play when the tab is focused, pause when it goes to the background",
+        "pl": "Play when the tab is focused, pause when it goes to the background",
+        "pt_BR": "Play when the tab is focused, pause when it goes to the background",
+        "ru": "Play when the tab is focused, pause when it goes to the background",
+        "tr": "Play when the tab is focused, pause when it goes to the background",
+        "zh_CN": "Play when the tab is focused, pause when it goes to the background",
+        "zh_TW": "Play when the tab is focused, pause when it goes to the background"
     },
     "options_general_analyze": {
         "en": "Automatically analyze sequential videos for intros/outros\n(turn off if you have CPU performance issues)",

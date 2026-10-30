@@ -37,6 +37,8 @@ export class InterfaceController {
     this.mouseOverControls = false;
     this.controlsVisible = true;
     this.mouseActivityCooldown = 0;
+    // Whether to play when the tab is focused (see handleTabFocusChange)
+    this.playOnTabFocus = false;
 
     this.failed = false;
 
@@ -324,6 +326,17 @@ export class InterfaceController {
       this.client.userInteracted();
     };
 
+    // After playing muted for autoplay, the first click in the player turns the sound on.
+    // A click on the video does only that, instead of also pausing it.
+    DOMElements.playerContainer.addEventListener('click', (e) => {
+      if (DOMElements.volumeBlock.contains(e.target)) { // The volume controls unmute by themselves
+        return;
+      }
+      if (this.client.unmuteAfterAutoplay() && DOMElements.videoContainer.contains(e.target)) {
+        e.stopPropagation();
+      }
+    }, true);
+
     DOMElements.playerContainer.addEventListener('keydown', interactHandler, true);
     DOMElements.playerContainer.addEventListener('mousedown', interactHandler, true);
     DOMElements.playerContainer.addEventListener('touchstart', interactHandler, true);
@@ -535,6 +548,7 @@ export class InterfaceController {
     });
 
     document.addEventListener('visibilitychange', ()=>{
+      this.handleTabFocusChange(!document.hidden);
       if (!document.hidden) {
         this.handleVisibilityChange(true);
       } else {
@@ -707,6 +721,32 @@ export class InterfaceController {
     this.client.options.disableVisualFilters = !this.client.options.disableVisualFilters;
     sessionStorage.setItem('disableVisualFilters', this.client.options.disableVisualFilters);
     this.client.updateCSSFilters();
+  }
+
+  async handleTabFocusChange(isFocused) {
+    if (!this.client.options.playOnTabFocus || this.client.needsUserInteraction()) {
+      return;
+    }
+
+    if (!isFocused) {
+      // Fullscreen and picture-in-picture keep the video in view
+      if (this.state.fullscreen || this.isInPip()) {
+        return;
+      }
+
+      // Only resume what was playing: a video the user paused stays paused
+      this.playOnTabFocus = this.state.playing;
+      if (this.state.playing) {
+        await this.client.pause();
+      }
+    } else if (this.playOnTabFocus) {
+      this.playOnTabFocus = false;
+      try {
+        await this.client.playWithoutInteraction();
+      } catch (e) {
+        console.warn('Could not play on tab focus', e);
+      }
+    }
   }
 
   async handleVisibilityChange(isVisible) {

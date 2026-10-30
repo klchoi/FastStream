@@ -67,6 +67,7 @@ export class FastStreamClient extends EventEmitter {
       previewEnabled: true,
       alwaysShowControls: false,
       skipFilenamePrompt: false,
+      playOnTabFocus: false,
       autoplayNext: false,
       singleClickAction: ClickActions.HIDE_CONTROLS,
       doubleClickAction: ClickActions.PLAY_PAUSE,
@@ -364,6 +365,7 @@ export class FastStreamClient extends EventEmitter {
     this.options.previewEnabled = options.previewEnabled;
     this.options.videoDelay = options.videoDelay;
     this.options.skipFilenamePrompt = !!options.skipFilenamePrompt;
+    this.options.playOnTabFocus = !!options.playOnTabFocus;
 
     const alwaysShowControls = !!options.alwaysShowControls;
     if (alwaysShowControls !== this.options.alwaysShowControls) {
@@ -914,7 +916,17 @@ export class FastStreamClient extends EventEmitter {
       }
 
 
-      const autoPlay = this.options.autoPlay;
+      let autoPlay = this.options.autoPlay;
+
+      // The page's main player plays when its tab is in front: right away, or once the
+      // background tab it loaded in is focused
+      if (this.options.playOnTabFocus && !this._needsUserInteraction) {
+        if (document.hidden) {
+          this.interfaceController.playOnTabFocus = true;
+        } else {
+          autoPlay = true;
+        }
+      }
 
       console.log('setSource', source);
       await this.resetPlayer();
@@ -988,8 +1000,10 @@ export class FastStreamClient extends EventEmitter {
 
       this.state.autoPlayTriggered = false;
       if (autoPlay) {
-        this.play().then(() => {
+        this.playWithoutInteraction().then(() => {
           this.state.autoPlayTriggered = true;
+        }).catch((e) => {
+          console.warn('Autoplay failed', e);
         });
       }
 
@@ -1020,8 +1034,10 @@ export class FastStreamClient extends EventEmitter {
         this.disableProgressSave = false;
 
         if (autoPlay && !this.state.autoPlayTriggered) {
-          this.play().then(() => {
+          this.playWithoutInteraction().then(() => {
             this.state.autoPlayTriggered = true;
+          }).catch((e) => {
+            console.warn('Autoplay failed', e);
           });
         }
       });
@@ -1489,7 +1505,9 @@ export class FastStreamClient extends EventEmitter {
 
       if (!this.state.autoPlayTriggered && this.options.autoPlay && this.state.playing === false) {
         this.state.autoPlayTriggered = true;
-        this.play();
+        this.playWithoutInteraction().catch((e) => {
+          console.warn('Autoplay failed', e);
+        });
       }
     });
 
@@ -1677,6 +1695,66 @@ export class FastStreamClient extends EventEmitter {
       await this.audioContext.resume();
     }
     this.audioAnalyzer.updateBackgroundAnalyzer();
+  }
+
+  /**
+   * Plays without the user having interacted with the page. Browsers only allow that
+   * muted, so if playing with sound is blocked, plays muted until the user unmutes.
+   * @return {Promise<void>}
+   */
+  async playWithoutInteraction() {
+    try {
+      await this.play();
+    } catch (e) {
+      if (e?.name !== 'NotAllowedError' || !this.player) {
+        throw e;
+      }
+      this.setMutedForAutoplay(true);
+      await this.play();
+    }
+  }
+
+  /**
+   * Mutes the video elements so the browser lets them play without interaction, showing
+   * the volume as off, or turns that off again.
+   * @param {boolean} muted
+   */
+  setMutedForAutoplay(muted) {
+    if (muted !== !!this.mutedForAutoplay) {
+      this.mutedForAutoplay = muted;
+      if (muted) {
+        this.interfaceController.volumeControls.setVolume(0, true);
+      }
+    }
+
+    // After the volume: setting it can change muted. A new source brings new elements, so
+    // these are set every time.
+    const elements = [this.player, ...(this.syncedAudioPlayer?.audioPlayers || [])];
+    elements.forEach((player) => {
+      if (player) player.getVideo().muted = muted;
+    });
+
+    if (muted) {
+      this.interfaceController.setStatusMessage(StatusTypes.AUTOPLAY_MUTED, Localize.getMessage('player_autoplay_muted'), 'info');
+    } else {
+      this.interfaceController.setStatusMessage(StatusTypes.AUTOPLAY_MUTED, null);
+      if (this.audioContext && this.audioContext.state === 'suspended') {
+        this.audioContext.resume().catch(console.error);
+      }
+    }
+  }
+
+  /**
+   * Turns the sound back on after playing muted for autoplay. Call on user interaction.
+   * @return {boolean} Whether the sound was turned back on.
+   */
+  unmuteAfterAutoplay() {
+    if (!this.mutedForAutoplay) {
+      return false;
+    }
+    const volumeControls = this.interfaceController.volumeControls;
+    volumeControls.setVolume(volumeControls.previousVolume || 1, true);
+    return true;
   }
 
   /**
@@ -2065,6 +2143,9 @@ export class FastStreamClient extends EventEmitter {
    */
   setVolume(volume) {
     this.state.volume = volume;
+    if (volume > 0 && this.mutedForAutoplay) {
+      this.setMutedForAutoplay(false);
+    }
     if (SET_VOLUME_USING_NODE || (volume > 1 && EnvUtils.isWebAudioSupported())) {
       if (this.player && (!this.syncedAudioPlayer || !this.syncedAudioPlayer.setVolume(1))) {
         this.player.volume = 1;

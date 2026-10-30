@@ -158,6 +158,9 @@
     "player_needs_interaction": {
         "message": "다운로드 가속을 사용하려면 상호작용하세요."
     },
+    "player_autoplay_muted": {
+        "message": "Muted so the video could play automatically. Click the player to turn the sound on."
+    },
     "player_skipintro": {
         "message": "인트로 건너뛰기"
     },
@@ -961,6 +964,9 @@
     },
     "options_general_skipfilenameprompt": {
         "message": "Download directly without asking for a file name"
+    },
+    "options_general_playontabfocus": {
+        "message": "Play when the tab is focused, pause when it goes to the background"
     },
     "options_general_analyze": {
         "message": "연속 재생 영상의 인트로/아웃트로를 자동으로 분석합니다\n(CPU 성능 문제가 있으면 끄세요)"

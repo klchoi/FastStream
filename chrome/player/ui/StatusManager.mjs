@@ -4,6 +4,7 @@ export const StatusTypes = {
   WELCOME: 'welcome',
   DOWNLOAD: 'download',
   REQINTERACTION: 'reqinteraction',
+  AUTOPLAY_MUTED: 'autoplay-muted',
   INFO: 'info',
   ERROR: 'error',
   SAVE_VIDEO: 'save-video',
@@ -22,6 +23,7 @@ export class StatusManager {
     this.registerStatusLevel(StatusTypes.WELCOME);
     this.registerStatusLevel(StatusTypes.DOWNLOAD);
     this.registerStatusLevel(StatusTypes.REQINTERACTION);
+    this.registerStatusLevel(StatusTypes.AUTOPLAY_MUTED);
     this.registerStatusLevel(StatusTypes.INFO);
     this.registerStatusLevel(StatusTypes.ERROR);
 

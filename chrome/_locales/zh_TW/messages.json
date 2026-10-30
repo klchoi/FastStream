@@ -158,6 +158,9 @@
     "player_needs_interaction": {
         "message": "互動以啟用下載加速"
     },
+    "player_autoplay_muted": {
+        "message": "Muted so the video could play automatically. Click the player to turn the sound on."
+    },
     "player_skipintro": {
         "message": "跳過片頭"
     },
@@ -961,6 +964,9 @@
     },
     "options_general_skipfilenameprompt": {
         "message": "Download directly without asking for a file name"
+    },
+    "options_general_playontabfocus": {
+        "message": "Play when the tab is focused, pause when it goes to the background"
     },
     "options_general_analyze": {
         "message": "自動分析連續影片以偵測片頭/片尾\n(若有 CPU 效能問題請關閉)"

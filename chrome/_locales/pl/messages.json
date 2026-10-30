@@ -158,6 +158,9 @@
     "player_needs_interaction": {
         "message": "Wykonaj interakcję, aby włączyć przyspieszenie pobierania"
     },
+    "player_autoplay_muted": {
+        "message": "Muted so the video could play automatically. Click the player to turn the sound on."
+    },
     "player_skipintro": {
         "message": "Pomiń intro"
     },
@@ -961,6 +964,9 @@
     },
     "options_general_skipfilenameprompt": {
         "message": "Download directly without asking for a file name"
+    },
+    "options_general_playontabfocus": {
+        "message": "Play when the tab is focused, pause when it goes to the background"
     },
     "options_general_analyze": {
         "message": "Automatycznie analizuj kolejne wideo pod kątem intro/outro\n(wyłącz, jeśli masz problemy z wydajnością CPU)"

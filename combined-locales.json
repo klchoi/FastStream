@@ -5831,6 +5831,24 @@
         "zh_CN": "Play when the tab is focused, pause when it goes to the background",
         "zh_TW": "Play when the tab is focused, pause when it goes to the background"
     },
+    "options_general_maximizeplayer": {
+        "en": "Maximize the player to fill the window",
+        "de": "Maximize the player to fill the window",
+        "es": "Maximize the player to fill the window",
+        "fr": "Maximize the player to fill the window",
+        "id": "Maximize the player to fill the window",
+        "it": "Maximize the player to fill the window",
+        "ja": "Maximize the player to fill the window",
+        "ko": "Maximize the player to fill the window",
+        "ms": "Maximize the player to fill the window",
+        "nl": "Maximize the player to fill the window",
+        "pl": "Maximize the player to fill the window",
+        "pt_BR": "Maximize the player to fill the window",
+        "ru": "Maximize the player to fill the window",
+        "tr": "Maximize the player to fill the window",
+        "zh_CN": "Maximize the player to fill the window",
+        "zh_TW": "Maximize the player to fill the window"
+    },
     "options_general_analyze": {
         "en": "Automatically analyze sequential videos for intros/outros\n(turn off if you have CPU performance issues)",
         "de": "Automatische Analyse sequenzieller Videos auf Intros/Outros\n(Schalte dies aus falls du CPU Performanz Probleme hast)",

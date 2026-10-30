@@ -300,6 +300,11 @@ async function setup() {
       window.fastStream.setMediaInfo(data.mediaInfo);
       window.fastStream.setNeedsUserInteraction(!data.isMainPlayer);
 
+      // The page's main player fills the window (windowed fullscreen)
+      if (data.isMainPlayer && OPTIONS.maximizePlayer) {
+        window.fastStream.interfaceController.toggleWindowedFullscreen(true);
+      }
+
       console.log('Recieved data', data);
       window.fastStream.setupPoll();
 

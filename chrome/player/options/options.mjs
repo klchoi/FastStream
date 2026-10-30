@@ -60,6 +60,7 @@ const previewEnabled = document.getElementById('previewenabled');
 const alwaysShowControls = document.getElementById('alwaysshowcontrols');
 const skipFilenamePrompt = document.getElementById('skipfilenameprompt');
 const playOnTabFocus = document.getElementById('playontabfocus');
+const maximizePlayer = document.getElementById('maximizeplayer');
 const replaceDelay = document.getElementById('replacedelay');
 const colorTheme = document.getElementById('colortheme');
 const ytPlayerID = document.getElementById('ytplayerid');
@@ -113,6 +114,7 @@ async function loadOptions(newOptions) {
   alwaysShowControls.checked = !!Options.alwaysShowControls;
   skipFilenamePrompt.checked = !!Options.skipFilenamePrompt;
   playOnTabFocus.checked = !!Options.playOnTabFocus;
+  maximizePlayer.checked = !!Options.maximizePlayer;
   autoSub.checked = !!Options.autoEnableBestSubtitles;
   autoplayYoutube.checked = !!Options.autoplayYoutube;
   autoplayNext.checked = !!Options.autoplayNext;
@@ -431,6 +433,11 @@ skipFilenamePrompt.addEventListener('change', () => {
 
 playOnTabFocus.addEventListener('change', () => {
   Options.playOnTabFocus = playOnTabFocus.checked;
+  optionChanged();
+});
+
+maximizePlayer.addEventListener('change', () => {
+  Options.maximizePlayer = maximizePlayer.checked;
   optionChanged();
 });
 

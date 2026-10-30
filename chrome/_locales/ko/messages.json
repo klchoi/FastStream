@@ -968,6 +968,9 @@
     "options_general_playontabfocus": {
         "message": "Play when the tab is focused, pause when it goes to the background"
     },
+    "options_general_maximizeplayer": {
+        "message": "Maximize the player to fill the window"
+    },
     "options_general_analyze": {
         "message": "연속 재생 영상의 인트로/아웃트로를 자동으로 분석합니다\n(CPU 성능 문제가 있으면 끄세요)"
     },

@@ -968,6 +968,9 @@
     "options_general_playontabfocus": {
         "message": "Play when the tab is focused, pause when it goes to the background"
     },
+    "options_general_maximizeplayer": {
+        "message": "Maximize the player to fill the window"
+    },
     "options_general_analyze": {
         "message": "Analyser automatiquement les vidéos séquentielles pour les intros/outros\n(désactivez si vous avez des problèmes de performances CPU)"
     },

@@ -935,6 +935,15 @@
     "options_general_header": {
         "message": "常规选项"
     },
+    "options_general_autoenablesite": {
+        "message": "Load FastStream on $1"
+    },
+    "options_general_sitemode_click": {
+        "message": "Click"
+    },
+    "options_general_sitemode_auto": {
+        "message": "Auto"
+    },
     "options_general_predownload": {
         "message": "若可能，后台预下载整段视频"
     },

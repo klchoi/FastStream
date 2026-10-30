@@ -935,6 +935,15 @@
     "options_general_header": {
         "message": "일반 옵션"
     },
+    "options_general_autoenablesite": {
+        "message": "Load FastStream on $1"
+    },
+    "options_general_sitemode_click": {
+        "message": "Click"
+    },
+    "options_general_sitemode_auto": {
+        "message": "Auto"
+    },
     "options_general_predownload": {
         "message": "가능하면 백그라운드에서 전체 영상을 미리 다운로드합니다"
     },

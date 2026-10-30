@@ -938,6 +938,15 @@
     "options_general_header": {
         "message": "一般設定"
     },
+    "options_general_autoenablesite": {
+        "message": "Load FastStream on $1"
+    },
+    "options_general_sitemode_click": {
+        "message": "Click"
+    },
+    "options_general_sitemode_auto": {
+        "message": "Auto"
+    },
     "options_general_predownload": {
         "message": "可能な場合、バックグラウンドで動画全体を事前ダウンロードする"
     },

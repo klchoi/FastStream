@@ -3,6 +3,7 @@ import {EnvUtils} from '../player/utils/EnvUtils.mjs';
 import {StringUtils} from '../player/utils/StringUtils.mjs';
 import {URLUtils} from '../player/utils/URLUtils.mjs';
 import {Utils} from '../player/utils/Utils.mjs';
+import {AutoEnableUtils} from '../player/utils/AutoEnableUtils.mjs';
 import {BackgroundUtils} from './BackgroundUtils.mjs';
 import {MessageTypes} from '../player/enums/MessageTypes.mjs';
 import {MultiRegexMatcher} from './MultiRegexMatcher.mjs';
@@ -15,7 +16,7 @@ import {VpnProxyMirror} from './VpnProxyMirror.mjs';
 let Options = {};
 const OptionsCache = {};
 
-const AutoEnableList = [];
+let AutoEnableList = [];
 const ExtensionVersion = chrome.runtime.getManifest().version;
 const Logging = false;
 const Tabs = new TabTracker();
@@ -111,6 +112,7 @@ async function onClicked(tabobj) {
       if (tab.isOn) {
         notifyTabEnabled(tab);
         openPlayersWithSources(tab);
+        autoEnableSiteOnFirstClick(tab.url).catch(console.error);
       } else {
         let hasPlayer = false;
         for (const frame of tab.getFrames()) {
@@ -141,6 +143,49 @@ async function onClicked(tabobj) {
 
 chrome.action.onClicked.addListener(onClicked);
 
+/**
+ * The first time FastStream is switched on for a website, it turns on there by itself from
+ * then on: the site is set to Auto. Pages an auto-enable entry already covers keep it, such
+ * as a site the user set to Click in the options.
+ * @param {string} urlStr - The page FastStream was switched on for.
+ */
+async function autoEnableSiteOnFirstClick(urlStr) {
+  const siteEntry = AutoEnableUtils.getSiteEntry(urlStr);
+  if (!siteEntry || AutoEnableUtils.findMatch(AutoEnableList, urlStr)) {
+    return;
+  }
+
+  const options = await Utils.getOptionsFromStorage();
+  if (AutoEnableUtils.findMatch(AutoEnableUtils.parseEntries(options.autoEnableURLs), urlStr)) {
+    return;
+  }
+
+  // Listed first, so entries the user added for parts of the site still take precedence
+  options.autoEnableURLs.unshift(siteEntry);
+  await Utils.setConfig('options', JSON.stringify(options));
+  await loadOptions(options);
+  broadcastOptionsUpdate();
+}
+
+/**
+ * Tells FastStream's pages in tabs to reload the options.
+ * @param {number} [time] - Send time of the LOAD_OPTIONS message, so its sender ignores it.
+ */
+function broadcastOptionsUpdate(time) {
+  BackgroundUtils.queryTabs().then((tabs) => {
+    tabs.forEach((tab) => {
+      if (Tabs.getTab(tab.id)) {
+        chrome.tabs.sendMessage(tab.id, {
+          type: MessageTypes.UPDATE_OPTIONS,
+          time,
+        }, (response) => {
+          BackgroundUtils.checkMessageError('options', true);
+        });
+      }
+    });
+  });
+}
+
 
 chrome.tabs.onRemoved.addListener((tabid, removed) => {
   Tabs.removeTab(tabid);
@@ -167,22 +212,7 @@ chrome.tabs.onUpdated.addListener((tabid, changeInfo, tabobj) => {
       BackgroundUtils.checkMessageError('remove_players');
     });
 
-    const match = AutoEnableList.find((item) => {
-      try {
-        if (!item.regex) {
-          return changeInfo.url.substring(0, item.match.length) === item.match;
-        } else if (item.exclude_domain) {
-          return item.domain === url.hostname;
-        } else {
-          return item.match.test(changeInfo.url);
-        }
-      } catch (e) {
-
-      }
-      return false;
-    });
-
-    const shouldAutoEnable = match && !match.negative;
+    const shouldAutoEnable = AutoEnableUtils.isAutoEnabled(AutoEnableList, changeInfo.url);
 
 
     if (BackgroundUtils.isUrlPlayerUrl(tab.url)) {
@@ -231,21 +261,20 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     chrome.tabs.create(create).catch((e) => console.error('Opening the permissions page failed', e));
     sendResponse(true);
     return;
+  } else if (msg.type === MessageTypes.GET_SITE_URL) {
+    // The options page, shown in a player on a website: which website is that? Lets it
+    // offer to auto-enable FastStream there. Null outside a website's tab.
+    const tabURL = String(sender.tab?.url || '');
+    if (!String(sender.url || '').startsWith(chrome.runtime.getURL('')) ||
+      !/^https?:\/\//.test(tabURL) || BackgroundUtils.isUrlPlayerUrl(tabURL)) {
+      sendResponse(null);
+      return;
+    }
+    sendResponse(tabURL);
+    return;
   } else if (msg.type === MessageTypes.LOAD_OPTIONS) {
     loadOptions();
-    // sent to all tabs
-    BackgroundUtils.queryTabs().then((tabs) => {
-      tabs.forEach((tab) => {
-        if (Tabs.getTab(tab.id)) {
-          chrome.tabs.sendMessage(tab.id, {
-            type: MessageTypes.UPDATE_OPTIONS,
-            time: msg.time,
-          }, (response) => {
-            BackgroundUtils.checkMessageError('options', true);
-          });
-        }
-      });
-    });
+    broadcastOptionsUpdate(msg.time);
     return;
   }
 
@@ -956,61 +985,7 @@ async function loadOptions(newOptions) {
   newOptions = newOptions || await Utils.getOptionsFromStorage();
   Options = newOptions;
 
-  AutoEnableList.length = 0;
-  Options.autoEnableURLs.forEach((urlStr) => {
-    if (urlStr.length === 0) {
-      return;
-    }
-
-    const obj = {
-      exclude_domain: false,
-      negative: false,
-      regex: false,
-      match: null,
-    };
-
-    while (urlStr.length > 0) {
-      if (urlStr[0] === '!') {
-        obj.negative = true;
-        urlStr = urlStr.substring(1);
-      } else if (urlStr[0] === '~') {
-        obj.regex = true;
-        urlStr = urlStr.substring(1);
-      } else if (urlStr[0] === '-') {
-        obj.exclude_domain = true;
-        urlStr = urlStr.substring(1);
-      } else {
-        break;
-      }
-    }
-
-    if (obj.exclude_domain) {
-      try {
-        // Check if starts with http or https, add it if not
-        if (!urlStr.startsWith('http')) {
-          urlStr = 'http://' + urlStr;
-        }
-
-        obj.domain = new URL(urlStr).hostname;
-      } catch (e) {
-      }
-    } else if (obj.regex) {
-      try {
-        obj.match = new RegExp(urlStr);
-      } catch (e) {
-
-      }
-    } else {
-      obj.match = urlStr;
-    }
-
-    if (obj.match) {
-      AutoEnableList.push(obj);
-    }
-  });
-
-  // Reverse auto enable list
-  AutoEnableList.reverse();
+  AutoEnableList = AutoEnableUtils.parseEntries(Options.autoEnableURLs);
 
   if (Options.playMP4URLs) {
     setupRedirectRule(1, ['mp4']);

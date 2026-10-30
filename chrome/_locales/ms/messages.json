@@ -935,6 +935,15 @@
     "options_general_header": {
         "message": "General Options"
     },
+    "options_general_autoenablesite": {
+        "message": "Load FastStream on $1"
+    },
+    "options_general_sitemode_click": {
+        "message": "Click"
+    },
+    "options_general_sitemode_auto": {
+        "message": "Auto"
+    },
     "options_general_predownload": {
         "message": "Predownload entire video in the background if possible"
     },

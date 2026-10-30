@@ -935,6 +935,15 @@
     "options_general_header": {
         "message": "Genel Seçenekler"
     },
+    "options_general_autoenablesite": {
+        "message": "Load FastStream on $1"
+    },
+    "options_general_sitemode_click": {
+        "message": "Click"
+    },
+    "options_general_sitemode_auto": {
+        "message": "Auto"
+    },
     "options_general_predownload": {
         "message": "Mümkünse tüm videoyu arka planda önceden indir"
     },

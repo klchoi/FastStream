@@ -18,8 +18,17 @@ import {AspectRatios} from './defaults/AspectRatios.mjs';
 import {DefaultToolSettings} from './defaults/ToolSettings.mjs';
 import {DefaultQualities} from './defaults/DefaultQualities.mjs';
 import {ColorThemes} from './defaults/ColorThemes.mjs';
+import {MessageTypes} from '../enums/MessageTypes.mjs';
+import {SiteEnableModes} from './defaults/SiteEnableModes.mjs';
+import {AutoEnableUtils} from '../utils/AutoEnableUtils.mjs';
 
 let Options = {};
+// The page the player is on, and the auto-enable entry for its website (e.g. https://example.com/)
+let currentPageURL = null;
+let currentSiteURL = null;
+const autoEnableSite = document.getElementById('autoEnableSite');
+const autoEnableSiteSelect = document.getElementById('autoenablesite');
+const autoEnableSiteLabel = document.getElementById('autoenablesitelabel');
 const analyzeVideos = document.getElementById('analyzevideos');
 const playStreamURLs = document.getElementById('playstreamurls');
 const playMP4URLs = document.getElementById('playmp4urls');
@@ -159,6 +168,9 @@ async function loadOptions(newOptions) {
   });
 
   autoEnableURLSInput.value = Options.autoEnableURLs.join('\n');
+  if (currentSiteURL) {
+    setSelectMenuValue(autoEnableSiteSelect, getSiteEnableMode());
+  }
 
   if (Options.dev) {
     document.getElementById('dev').style.display = '';
@@ -508,6 +520,33 @@ autoEnableURLSInput.addEventListener('change', (e) => {
   Options.autoEnableURLs = autoEnableURLSInput.value.split('\n').map((o)=>o.trim()).filter((o)=>o.length);
   optionChanged();
 });
+
+function getSiteEnableMode() {
+  const entries = AutoEnableUtils.parseEntries(Options.autoEnableURLs || []);
+  return AutoEnableUtils.isAutoEnabled(entries, currentPageURL) ? SiteEnableModes.AUTO : SiteEnableModes.CLICK;
+}
+
+if (EnvUtils.isExtension()) {
+  // Shown inside a player on a website: choose whether FastStream loads there by itself
+  chrome.runtime.sendMessage({type: MessageTypes.GET_SITE_URL}, (url) => {
+    if (chrome.runtime.lastError || !url) return;
+    currentPageURL = url;
+    currentSiteURL = AutoEnableUtils.getSiteEntry(url);
+    const label = Localize.getMessage('options_general_autoenablesite', [new URL(url).hostname]);
+    autoEnableSiteLabel.textContent = label;
+    WebUtils.setLabels(autoEnableSiteSelect, label);
+    createSelectMenu(autoEnableSiteSelect, Object.values(SiteEnableModes), getSiteEnableMode(), 'options_general_sitemode', (e) => {
+      // Replace the site's own entry, listed last since the last matching entry wins
+      const entries = Options.autoEnableURLs.filter((o) => o !== currentSiteURL && o !== '!' + currentSiteURL);
+      entries.push(e.target.value === SiteEnableModes.AUTO ? currentSiteURL : '!' + currentSiteURL);
+      Options.autoEnableURLs = entries;
+      autoEnableURLSInput.value = entries.join('\n');
+      optionChanged();
+    });
+    autoEnableSite.style.display = '';
+    initsearch();
+  });
+}
 
 customSourcePatterns.addEventListener('change', (e) => {
   Options.customSourcePatterns = customSourcePatterns.value;

@@ -347,6 +347,7 @@ export class FastStreamClient extends EventEmitter {
    */
   destroy() {
     this.destroyed = true;
+    this.stopWatchingForPageActivation();
     this.resetPlayer();
     this.downloadManager.destroy();
     this.videoAnalyzer.destroy();
@@ -1768,6 +1769,9 @@ export class FastStreamClient extends EventEmitter {
       this.mutedForAutoplay = muted;
       if (muted) {
         this.interfaceController.volumeControls.setVolume(0, true);
+        this.watchForPageActivation();
+      } else {
+        this.stopWatchingForPageActivation();
       }
     }
 
@@ -1786,6 +1790,36 @@ export class FastStreamClient extends EventEmitter {
         this.audioContext.resume().catch(console.error);
       }
     }
+  }
+
+  /**
+   * While muted for autoplay, turns the sound on as soon as the user interacts with the
+   * website, not only the player: once they have, the browser lets the player play with
+   * sound. A press in the player is left to its click handler, which also keeps that
+   * click from pausing the video.
+   */
+  watchForPageActivation() {
+    const activation = navigator.userActivation;
+    // Already active and still blocked: unmuting would only get the video paused
+    if (this.pageActivationWatch || !activation || activation.hasBeenActive) {
+      return;
+    }
+
+    this.pageActivationWatch = setInterval(() => {
+      if (!activation.hasBeenActive) {
+        return;
+      }
+      if (Date.now() - this.interfaceController.lastPlayerPointerDown < 1000) {
+        return;
+      }
+      this.stopWatchingForPageActivation();
+      this.unmuteAfterAutoplay();
+    }, 250);
+  }
+
+  stopWatchingForPageActivation() {
+    clearInterval(this.pageActivationWatch);
+    this.pageActivationWatch = null;
   }
 
   /**

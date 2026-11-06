@@ -328,6 +328,10 @@ export class InterfaceController {
 
     // After playing muted for autoplay, the first click in the player turns the sound on.
     // A click on the video does only that, instead of also pausing it.
+    this.lastPlayerPointerDown = 0;
+    DOMElements.playerContainer.addEventListener('pointerdown', () => {
+      this.lastPlayerPointerDown = Date.now();
+    }, true);
     DOMElements.playerContainer.addEventListener('click', (e) => {
       if (DOMElements.volumeBlock.contains(e.target)) { // The volume controls unmute by themselves
         return;

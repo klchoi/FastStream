@@ -159,7 +159,7 @@
         "message": "다운로드 가속을 사용하려면 상호작용하세요."
     },
     "player_autoplay_muted": {
-        "message": "Muted so the video could play automatically. Click the player to turn the sound on."
+        "message": "Muted so the video could play automatically. Click anywhere on the page to turn the sound on."
     },
     "player_skipintro": {
         "message": "인트로 건너뛰기"

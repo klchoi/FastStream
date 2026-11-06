@@ -20,6 +20,7 @@
     FRAME_REMOVED: 'FRAME_REMOVED',
     SEND_TO_CONTENT: 'SEND_TO_CONTENT',
     MESSAGE_FROM_CONTENT: 'MESSAGE_FROM_CONTENT',
+    VIDEO_FOUND: 'VIDEO_FOUND',
   };
 
   const iframeMap = new Map();
@@ -29,6 +30,8 @@
   let MiniplayerCooldown = 0;
   let Activated = false;
   let RedirectingToPlayer = false;
+  // Set while waiting for the page to show the video FastStream was asked to replace
+  let videoWatcher = null;
 
   let resizeDebounce = Date.now();
   const Config = {
@@ -83,6 +86,7 @@
     } else if (request.type === MessageTypes.OPEN_PLAYER) {
       return handlePlayerOpen(request, sender, sendResponse);
     } else if (request.type === MessageTypes.REMOVE_PLAYERS) {
+      stopWatchingForVideo();
       removePlayers();
       sendResponse('ok');
     } else if (request.type === MessageTypes.GET_VIDEO_SIZE) {
@@ -242,10 +246,13 @@
   function handlePlayerOpen(request, sender, sendResponse) {
     getVideo(true).then((video) => {
       if (!video && !request.force) {
-        console.log('no video found');
+        console.log('no video found, waiting for one to appear');
+        watchForVideo();
         sendResponse('no_video');
         return;
       }
+
+      stopWatchingForVideo();
 
       const playerFillsScreen = video?.highest?.tagName === 'BODY';
       const newURL = new URL(request.url);
@@ -333,6 +340,122 @@
       }
     });
     return true;
+  }
+
+  /**
+   * Waits for the page to show a video after FastStream found its source but no video to
+   * replace. Many players fetch the stream first and only add or reveal the video element
+   * later, after a delay, a click, or once it is scrolled into view. Once one is there,
+   * the background is asked to open the player again.
+   */
+  function watchForVideo() {
+    if (videoWatcher) {
+      return;
+    }
+
+    const watcher = {
+      timer: null,
+      checking: false,
+      recheck: false,
+    };
+    videoWatcher = watcher;
+
+    const check = async () => {
+      watcher.timer = null;
+      if (watcher.checking) {
+        watcher.recheck = true;
+        return;
+      }
+
+      watcher.checking = true;
+      let video = null;
+      try {
+        video = await getVideo();
+      } catch (e) {
+        console.error(e);
+      }
+      watcher.checking = false;
+
+      if (videoWatcher !== watcher) {
+        return;
+      }
+
+      if (video) {
+        stopWatchingForVideo();
+        chrome.runtime.sendMessage({
+          type: MessageTypes.VIDEO_FOUND,
+        }, () => {
+          // The background may be restarting; nothing to do about it here.
+          chrome.runtime.lastError;
+        });
+      } else if (watcher.recheck) {
+        watcher.recheck = false;
+        schedule(250);
+      }
+    };
+
+    const schedule = (delay) => {
+      if (videoWatcher === watcher && !watcher.timer) {
+        watcher.timer = setTimeout(check, delay);
+      }
+    };
+
+    // A video element added to the page, light DOM only: looking inside shadow roots on
+    // every mutation would be too costly, so those are left to the checks below.
+    watcher.observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (node.nodeType !== Node.ELEMENT_NODE) {
+            continue;
+          }
+          if (node.tagName === 'VIDEO' || node.shadowRoot || node.querySelector('video')) {
+            schedule(250);
+            return;
+          }
+        }
+      }
+    });
+    watcher.observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
+
+    // A video that starts loading or playing, or that the user may have just revealed by
+    // clicking or scrolling to it
+    watcher.onEvent = (e) => {
+      schedule(e.type === 'scroll' ? 500 : 250);
+    };
+    watcher.events = ['loadeddata', 'play', 'playing', 'click', 'scroll'];
+    watcher.events.forEach((type) => {
+      document.addEventListener(type, watcher.onEvent, {capture: true, passive: true});
+    });
+
+    // Anything the above misses, such as a hidden video being shown by a style change, is
+    // caught by polling for a while after the source was found
+    watcher.polls = 0;
+    watcher.interval = setInterval(() => {
+      if (++watcher.polls > 60) {
+        clearInterval(watcher.interval);
+        watcher.interval = null;
+        return;
+      }
+      schedule(0);
+    }, 1000);
+  }
+
+  function stopWatchingForVideo() {
+    const watcher = videoWatcher;
+    if (!watcher) {
+      return;
+    }
+
+    videoWatcher = null;
+    watcher.observer.disconnect();
+    watcher.events.forEach((type) => {
+      document.removeEventListener(type, watcher.onEvent, {capture: true});
+    });
+    clearInterval(watcher.interval);
+    clearTimeout(watcher.timer);
   }
 
   function makeSoftIntoHard(pobj) {

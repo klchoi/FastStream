@@ -288,6 +288,15 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return;
   }
 
+  if (msg.type === MessageTypes.VIDEO_FOUND) {
+    // A frame whose source turned up before its video: the page has shown the video now,
+    // so try opening the player again.
+    if (tab.isOn && !frame.isPlayer && frame.getSources().length > 0) {
+      openPlayer(frame);
+    }
+    return;
+  }
+
   if (msg.type === MessageTypes.CLAIM_FRAME) {
     setFrameClaim(frame, msg.claimed !== false);
     return;

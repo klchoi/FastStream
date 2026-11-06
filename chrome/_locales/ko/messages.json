@@ -947,6 +947,9 @@
     "options_general_sitemode_auto": {
         "message": "Auto"
     },
+    "options_general_autodownloadsite": {
+        "message": "Auto-download videos on $1"
+    },
     "options_general_predownload": {
         "message": "가능하면 백그라운드에서 전체 영상을 미리 다운로드합니다"
     },

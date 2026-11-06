@@ -153,7 +153,7 @@ async function setupPlayer({extension, framed, hash, search = ''}) {
   window.location = {hash, search, href: 'https://player.test/index.html' + search + hash};
   window.fastStream = {
     version: 'test', options: {},
-    setOptions() {}, setNeedsUserInteraction() {},
+    setOptions() {}, setNeedsUserInteraction() {}, setSiteURL() {},
     loadAnalyzerData() {}, setMediaInfo() {}, setupPoll() {}, clearSubtitles() {},
     async addSource(source) {
       sources.push(source);

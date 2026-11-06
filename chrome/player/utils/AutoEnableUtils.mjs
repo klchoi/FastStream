@@ -96,6 +96,17 @@ export class AutoEnableUtils {
   }
 
   /**
+   * Whether a page is on one of the listed websites.
+   * @param {string[]} sites - Entries from getSiteEntry.
+   * @param {string} urlStr - The page URL.
+   * @return {boolean}
+   */
+  static isSiteListed(sites, urlStr) {
+    const siteEntry = AutoEnableUtils.getSiteEntry(urlStr);
+    return !!siteEntry && Array.isArray(sites) && sites.includes(siteEntry);
+  }
+
+  /**
    * The entry that covers a whole website, e.g. https://example.com/.
    * @param {string} urlStr - A page URL on the website.
    * @return {string|null} The entry, or null if not an http(s) page.

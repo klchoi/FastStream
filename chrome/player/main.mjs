@@ -299,6 +299,7 @@ async function setup() {
       window.fastStream.loadAnalyzerData(data.analyzerData);
       window.fastStream.setMediaInfo(data.mediaInfo);
       window.fastStream.setNeedsUserInteraction(!data.isMainPlayer);
+      window.fastStream.setSiteURL(data.siteURL);
 
       // The page's main player fills the window (windowed fullscreen)
       if (data.isMainPlayer && OPTIONS.maximizePlayer) {

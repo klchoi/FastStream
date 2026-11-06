@@ -947,6 +947,9 @@
     "options_general_sitemode_auto": {
         "message": "Auto"
     },
+    "options_general_autodownloadsite": {
+        "message": "Auto-download videos on $1"
+    },
     "options_general_predownload": {
         "message": "若可能，后台预下载整段视频"
     },

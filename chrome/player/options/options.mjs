@@ -29,6 +29,8 @@ let currentSiteURL = null;
 const autoEnableSite = document.getElementById('autoEnableSite');
 const autoEnableSiteSelect = document.getElementById('autoenablesite');
 const autoEnableSiteLabel = document.getElementById('autoenablesitelabel');
+const autoDownloadSite = document.getElementById('autodownloadsite');
+const autoDownloadSiteLabel = document.getElementById('autodownloadsitelabel');
 const analyzeVideos = document.getElementById('analyzevideos');
 const playStreamURLs = document.getElementById('playstreamurls');
 const playMP4URLs = document.getElementById('playmp4urls');
@@ -176,6 +178,7 @@ async function loadOptions(newOptions) {
   autoEnableURLSInput.value = Options.autoEnableURLs.join('\n');
   if (currentSiteURL) {
     setSelectMenuValue(autoEnableSiteSelect, getSiteEnableMode());
+    autoDownloadSite.checked = AutoEnableUtils.isSiteListed(Options.autoDownloadSites, currentPageURL);
   }
 
   if (Options.dev) {
@@ -564,6 +567,21 @@ if (EnvUtils.isExtension()) {
       autoEnableURLSInput.value = entries.join('\n');
       optionChanged();
     });
+
+    // Save every video FastStream loads on the site
+    const downloadLabel = Localize.getMessage('options_general_autodownloadsite', [new URL(url).hostname]);
+    autoDownloadSiteLabel.textContent = downloadLabel;
+    WebUtils.setLabels(autoDownloadSite, downloadLabel);
+    autoDownloadSite.checked = AutoEnableUtils.isSiteListed(Options.autoDownloadSites, currentPageURL);
+    autoDownloadSite.addEventListener('change', () => {
+      const sites = (Options.autoDownloadSites || []).filter((o) => o !== currentSiteURL);
+      if (autoDownloadSite.checked) {
+        sites.push(currentSiteURL);
+      }
+      Options.autoDownloadSites = sites;
+      optionChanged();
+    });
+
     autoEnableSite.style.display = '';
     initsearch();
   });

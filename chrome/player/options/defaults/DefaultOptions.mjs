@@ -28,6 +28,8 @@ export const DefaultOptions = {
   defaultQuality: `Auto`,
   colorTheme: ColorThemes.DEFAULT,
   autoEnableURLs: [],
+  // Websites to save every video on, as entries like https://example.com/
+  autoDownloadSites: [],
   customSourcePatterns: ``,
   keybinds: DefaultKeybinds,
   videoBrightness: 1,

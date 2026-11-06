@@ -41,9 +41,9 @@ export class SaveManager {
     this.client.interfaceController.setStatusMessage(key, message, type, expiry);
   }
 
-  async getFileName(suggestedName) {
+  async getFileName(suggestedName, auto = false) {
     // Incognito mode always opens file picker anyways
-    if (EnvUtils.isIncognito() || this.client.options.skipFilenamePrompt) {
+    if (auto || EnvUtils.isIncognito() || this.client.options.skipFilenamePrompt) {
       return suggestedName;
     }
     return AlertPolyfill.prompt(Localize.getMessage('player_filename_prompt'), suggestedName);
@@ -81,7 +81,31 @@ export class SaveManager {
     }
   }
 
-  async saveVideo(e, allowPartial = false) {
+  /**
+   * Starts saving the video without asking anything, for auto-download.
+   * @return {boolean} Whether it started: not while another save is running, and not for
+   *     a video that cannot be saved, such as a live stream.
+   */
+  autoSaveVideo() {
+    const player = this.client.player;
+    if (!player || this.makingDownload || !player.canSave().canSave) {
+      return false;
+    }
+
+    this.saveVideo(null, false, true).catch((e) => {
+      console.error(e);
+    });
+    return true;
+  }
+
+  /**
+   * Saves the video.
+   * @param {Event|null} e - The click or key press; Alt saves what has loaded so far, Shift
+   *     saves an archive of the buffer.
+   * @param {boolean} [allowPartial] - Whether to save what has loaded so far.
+   * @param {boolean} [auto] - Started by auto-download: uses the suggested file name.
+   */
+  async saveVideo(e, allowPartial = false, auto = false) {
     if (!this.client.player) {
       await AlertPolyfill.alert(Localize.getMessage('player_nosource_alert'), 'error');
       return;
@@ -98,8 +122,8 @@ export class SaveManager {
       return;
     }
 
-    const doPartial = e.altKey || allowPartial;
-    const doDump = e.shiftKey;
+    const doPartial = !!e?.altKey || allowPartial;
+    const doDump = !!e?.shiftKey;
     const player = this.client.player;
 
     const {canSave, isComplete, canStream} = player.canSave();
@@ -126,7 +150,7 @@ export class SaveManager {
     const suggestedName = (this.client.mediaInfo?.name || 'video').replaceAll(' ', '_');
 
     if (doDump) {
-      const name = await this.getFileName(suggestedName);
+      const name = await this.getFileName(suggestedName, auto);
       if (!name) {
         return;
       }
@@ -138,7 +162,7 @@ export class SaveManager {
     let filestream;
     let name;
     if (canStream || EnvUtils.isChrome() || true) {
-      name = await this.getFileName(suggestedName);
+      name = await this.getFileName(suggestedName, auto);
       if (!name) {
         return;
       }
@@ -187,7 +211,7 @@ export class SaveManager {
         } else {
           if (await AlertPolyfill.confirm(Localize.getMessage('player_savevideo_failed_ask_archive'), 'error')) {
             if (!name) {
-              name = await this.getFileName(suggestedName);
+              name = await this.getFileName(suggestedName, auto);
             }
             if (name) {
               this.dumpBuffer(name);
@@ -218,7 +242,7 @@ export class SaveManager {
 
     if (!canStream) {
       if (!name) {
-        name = await this.getFileName(suggestedName);
+        name = await this.getFileName(suggestedName, auto);
       }
       if (!name) {
         URL.revokeObjectURL(this.downloadURL);

@@ -5705,6 +5705,24 @@
         "zh_CN": "Auto",
         "zh_TW": "Auto"
     },
+    "options_general_autodownloadsite": {
+        "en": "Auto-download videos on $1",
+        "de": "Auto-download videos on $1",
+        "es": "Auto-download videos on $1",
+        "fr": "Auto-download videos on $1",
+        "id": "Auto-download videos on $1",
+        "it": "Auto-download videos on $1",
+        "ja": "Auto-download videos on $1",
+        "ko": "Auto-download videos on $1",
+        "ms": "Auto-download videos on $1",
+        "nl": "Auto-download videos on $1",
+        "pl": "Auto-download videos on $1",
+        "pt_BR": "Auto-download videos on $1",
+        "ru": "Auto-download videos on $1",
+        "tr": "Auto-download videos on $1",
+        "zh_CN": "Auto-download videos on $1",
+        "zh_TW": "Auto-download videos on $1"
+    },
     "options_general_predownload": {
         "en": "Predownload entire video in the background if possible",
         "de": "Lade das gesamte Video im Hintergrund vor falls möglich",

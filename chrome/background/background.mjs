@@ -144,6 +144,21 @@ async function onClicked(tabobj) {
 chrome.action.onClicked.addListener(onClicked);
 
 /**
+ * The website a FastStream page (a player or its options) is shown on.
+ * @param {chrome.runtime.MessageSender} sender - The sender of the message asking.
+ * @return {string|null} The tab's URL, or null if the sender is not one of FastStream's
+ *     own pages or the tab is not a website, such as the standalone player.
+ */
+function getSiteURL(sender) {
+  const tabURL = String(sender.tab?.url || '');
+  if (!String(sender.url || '').startsWith(chrome.runtime.getURL('')) ||
+    !/^https?:\/\//.test(tabURL) || BackgroundUtils.isUrlPlayerUrl(tabURL)) {
+    return null;
+  }
+  return tabURL;
+}
+
+/**
  * The first time FastStream is switched on for a website, it turns on there by itself from
  * then on: the site is set to Auto. Pages an auto-enable entry already covers keep it, such
  * as a site the user set to Click in the options.
@@ -263,14 +278,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return;
   } else if (msg.type === MessageTypes.GET_SITE_URL) {
     // The options page, shown in a player on a website: which website is that? Lets it
-    // offer to auto-enable FastStream there. Null outside a website's tab.
-    const tabURL = String(sender.tab?.url || '');
-    if (!String(sender.url || '').startsWith(chrome.runtime.getURL('')) ||
-      !/^https?:\/\//.test(tabURL) || BackgroundUtils.isUrlPlayerUrl(tabURL)) {
-      sendResponse(null);
-      return;
-    }
-    sendResponse(tabURL);
+    // offer the per-site settings there.
+    sendResponse(getSiteURL(sender));
     return;
   } else if (msg.type === MessageTypes.LOAD_OPTIONS) {
     loadOptions();
@@ -349,6 +358,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         mediaInfo: getMediaInfoFromTab(sender?.tab),
         analyzerData: tab.analyzerData,
         isMainPlayer,
+        // For the per-site settings, such as auto-download
+        siteURL: getSiteURL(sender),
       };
 
       sendResponse(response);

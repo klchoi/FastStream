@@ -35,6 +35,7 @@ import {AlertPolyfill} from './utils/AlertPolyfill.mjs';
 import {MessageTypes} from './enums/MessageTypes.mjs';
 import {LevelManager} from './players/LevelManager.mjs';
 import {VpnPrompt} from './ui/VpnPrompt.mjs';
+import {AutoEnableUtils} from './utils/AutoEnableUtils.mjs';
 
 
 /**
@@ -67,6 +68,7 @@ export class FastStreamClient extends EventEmitter {
       previewEnabled: true,
       alwaysShowControls: false,
       skipFilenamePrompt: false,
+      autoDownloadSites: [],
       playOnTabFocus: false,
       autoplayNext: false,
       singleClickAction: ClickActions.HIDE_CONTROLS,
@@ -117,6 +119,11 @@ export class FastStreamClient extends EventEmitter {
     };
 
     this._needsUserInteraction = false;
+    // The website the player is on, for its per-site settings
+    this.siteURL = null;
+    // The source once the player has loaded it, and the sources already auto-downloaded
+    this.readySource = null;
+    this.autoDownloadedURLs = new Set();
 
     this.progressMemory = null;
     this.playerLoader = new PlayerLoader();
@@ -280,6 +287,38 @@ export class FastStreamClient extends EventEmitter {
   }
 
   /**
+   * Sets the website the player is on.
+   * @param {string|null} url - The page URL, or null if not on a website.
+   */
+  setSiteURL(url) {
+    this.siteURL = url || null;
+    this.maybeAutoDownload();
+  }
+
+  /**
+   * Saves the video once it has loaded, if auto-download is on for the website. Only the
+   * page's main player does, and each source is saved once.
+   */
+  maybeAutoDownload() {
+    const source = this.source;
+    if (!source || this.readySource !== source || !this.player || this._needsUserInteraction) {
+      return;
+    }
+
+    if (!AutoEnableUtils.isSiteListed(this.options.autoDownloadSites, this.siteURL)) {
+      return;
+    }
+
+    if (this.autoDownloadedURLs.has(source.url)) {
+      return;
+    }
+
+    if (this.interfaceController.saveManager.autoSaveVideo()) {
+      this.autoDownloadedURLs.add(source.url);
+    }
+  }
+
+  /**
    * Enables or disables seek saving.
    * @param {boolean} value
    */
@@ -366,6 +405,8 @@ export class FastStreamClient extends EventEmitter {
     this.options.videoDelay = options.videoDelay;
     this.options.skipFilenamePrompt = !!options.skipFilenamePrompt;
     this.options.playOnTabFocus = !!options.playOnTabFocus;
+    this.options.autoDownloadSites = options.autoDownloadSites || [];
+    this.maybeAutoDownload();
 
     const alwaysShowControls = !!options.alwaysShowControls;
     if (alwaysShowControls !== this.options.alwaysShowControls) {
@@ -1017,6 +1058,9 @@ export class FastStreamClient extends EventEmitter {
           await this.initPromise;
         }
         if (this.source !== source) return;
+
+        this.readySource = source;
+        this.maybeAutoDownload();
 
         if (timeFromURL) {
           this.setSeekSave(false);

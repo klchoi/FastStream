@@ -947,6 +947,9 @@
     "options_general_sitemode_auto": {
         "message": "Auto"
     },
+    "options_general_autodownloadsite": {
+        "message": "Auto-download videos on $1"
+    },
     "options_general_predownload": {
         "message": "Précharger la vidéo entière en arrière-plan si possible"
     },

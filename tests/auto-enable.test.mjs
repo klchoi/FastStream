@@ -35,3 +35,12 @@ test('site entries are only made for http(s) pages', () => {
   assert.equal(AutoEnableUtils.getSiteEntry('chrome-extension://abc/player/index.html'), null);
   assert.equal(AutoEnableUtils.getSiteEntry('not a url'), null);
 });
+
+test('auto-download sites match the whole website and nothing else', () => {
+  const sites = [AutoEnableUtils.getSiteEntry('https://example.com/watch/1')];
+  assert.equal(AutoEnableUtils.isSiteListed(sites, 'https://example.com/other?x=1'), true);
+  assert.equal(AutoEnableUtils.isSiteListed(sites, 'https://www.example.com/'), false);
+  assert.equal(AutoEnableUtils.isSiteListed(sites, 'http://example.com/'), false);
+  assert.equal(AutoEnableUtils.isSiteListed(sites, 'chrome-extension://abc/player/index.html'), false);
+  assert.equal(AutoEnableUtils.isSiteListed(undefined, 'https://example.com/'), false);
+});

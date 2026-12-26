@@ -617,7 +617,18 @@
       return track.src && (track.kind === 'captions' || track.kind === 'subtitles');
     });
     let done = 0;
+    let responded = false;
     const tracks = [];
+    const respond = () => {
+      if (responded) return;
+      responded = true;
+      clearTimeout(timeout);
+      sendResponse(tracks);
+    };
+    // The player opens only after this answers, so a track that never finishes loading
+    // must not hold it up
+    const timeout = setTimeout(respond, 2000);
+
     for (let i = 0; i < trackElements.length; i++) {
       const track = trackElements[i];
       const source = track.src;
@@ -631,10 +642,10 @@
             language: track.srclang,
           });
         }
-        if (done === trackElements.length) sendResponse(tracks);
+        if (done === trackElements.length) respond();
       });
     }
-    if (done === trackElements.length) sendResponse(tracks);
+    if (done === trackElements.length) respond();
 
     return true;
   }

@@ -1499,11 +1499,36 @@ chrome.webRequest.onBeforeSendHeaders.addListener((details) => {
   urls: ['<all_urls>'],
 }, webRequestPerms);
 
+// Media extensions of URLs that redirected, by request ID. The URL a stream ends up at may
+// not have one, so the request is still recognized by the URL it started from.
+const RedirectedExtensions = new Map();
+
+/**
+ * The extension a URL is recognized as a source or subtitles by.
+ * @param {string} url - The URL.
+ * @return {string|null} The extension, or null if it is neither.
+ */
+function getSourceExtension(url) {
+  const customExt = CustomSourcePatternsMatcher.match(url);
+  const isVimeo = !customExt && url.startsWith('https://player.vimeo.com') && (url.includes('config?') || url.includes('video'));
+  const ext = customExt || (isVimeo ? 'vmpatch' : URLUtils.get_url_extension(url));
+  return BackgroundUtils.isSubtitles(ext) || URLUtils.getModeFromExtension(ext) ? ext : null;
+}
+
 chrome.webRequest.onHeadersReceived.addListener(
     (details) => {
       if (details.statusCode !== 304 && details.statusCode >= 300 && details.statusCode < 400) {
-        return; // Redirects. Ignore it
+        // Redirects are not sources themselves, only what they lead to
+        const redirectedExt = getSourceExtension(details.url);
+        if (redirectedExt) {
+          RedirectedExtensions.set(details.requestId, redirectedExt);
+        }
+        return;
       }
+
+      const redirectedExt = RedirectedExtensions.get(details.requestId);
+      RedirectedExtensions.delete(details.requestId);
+
       if ((details.statusCode >= 400 && details.statusCode < 600) || details.statusCode === 204) {
         return; // Client or server error. Ignore it
       }
@@ -1513,9 +1538,7 @@ chrome.webRequest.onHeadersReceived.addListener(
       if (frame.hasPlayer()) return;
 
       const url = details.url;
-      const customExt = CustomSourcePatternsMatcher.match(url);
-      const isVimeo = !customExt && url.startsWith('https://player.vimeo.com') && (url.includes('config?') || url.includes('video'));
-      const ext = customExt || (isVimeo ? 'vmpatch' : URLUtils.get_url_extension(url));
+      const ext = getSourceExtension(url) || redirectedExt;
 
       if (BackgroundUtils.isSubtitles(ext)) {
         VpnMirror?.noteSource(details);
@@ -1552,7 +1575,10 @@ chrome.webRequest.onHeadersReceived.addListener(deleteHeaderCache, {
 });
 
 
-chrome.webRequest.onErrorOccurred.addListener(deleteHeaderCache, {
+chrome.webRequest.onErrorOccurred.addListener((details) => {
+  RedirectedExtensions.delete(details.requestId);
+  deleteHeaderCache(details);
+}, {
   urls: ['<all_urls>'],
 });
 
